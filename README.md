@@ -1,6 +1,10 @@
 # Coleciona+
+https://github.com/user-attachments/assets/7378bc11-6217-408a-9fa0-22f54f227a59
 
 Aplicação web para organizar coleções e itens, guardar fotos e atributos personalizados, explorar acervos públicos e interagir por avaliações e comentários. Este repositório reúne a implementação da atividade AVIII, o banco local, os testes e os relatórios dos ensaios.
+
+
+
 
 ## Membros da equipe
 
