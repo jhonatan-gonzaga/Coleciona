@@ -53,7 +53,7 @@ AVIII/
 
 ## Como executar localmente
 
-**Pré-requisitos:** Node.js 20+, npm, `mongod` e `mongosh` do MongoDB 8. Para backup e restauração, instale também `mongodump` e `mongorestore` (MongoDB Database Tools).
+**Pré-requisitos:** Node.js 20+, npm, `mongod` e `mongosh` do MongoDB 8 e `mongorestore` (MongoDB Database Tools) para a seed padrão. Para criar backups, instale também `mongodump`.
 
 Os três arquivos `database/mongo*.conf` contêm caminhos absolutos da máquina em que foram criados. Se mover o projeto, ajuste `dbPath`, log e `pidFilePath` antes de iniciar o banco. Os nós escutam em `127.0.0.1`, nas portas 27017, 27018 e 27019.
 
@@ -65,7 +65,7 @@ Na raiz do projeto, execute em ordem:
 cd database && npm install && npm run seed
 ```
 
-`setup.sh` cria ou atualiza validações e índices. A seed local adiciona contas, coleções, itens, imagens e interações demonstrativas; pode ser repetida sem duplicar seus registros identificados por `seed_tag`.
+`setup.sh` cria ou atualiza validações e índices. `npm run seed` restaura o backup completo de 11/11/2026, incluindo as fotos, somente se o banco e `storage/uploads/` estiverem vazios. O arquivo do backup deve estar em `database/backups/` e é entregue separadamente, pois não é versionado. Para adicionar apenas os dados pequenos de demonstração, use `npm run seed:demo`; esse comando pode ser repetido sem duplicar os registros identificados por `seed_tag`.
 
 Volte à raiz e configure a API:
 
@@ -130,8 +130,9 @@ Na criação de um item, envie `multipart/form-data`: `dados` contém o JSON do 
 
 | Script | Finalidade |
 | --- | --- |
-| `seed.js` / `npm run seed` | Duas contas, três coleções, quatro itens e nove imagens de demonstração. |
-| `seed-snapshot.sh` / `npm run seed:snapshot -- ARQUIVO URI STORAGE` | Restaura um backup completo entregue separadamente, inclusive as fotos, em ambiente novo. |
+| `seed-snapshot.sh` / `npm run seed` | Restaura o backup de 11/11/2026 com banco e fotos, apenas em destino vazio. |
+| `seed.js` / `npm run seed:demo` | Duas contas, três coleções, quatro itens e nove imagens de demonstração. |
+| `seed-snapshot.sh` / `npm run seed:snapshot -- ARQUIVO URI STORAGE` | Restaura um backup informado explicitamente; usa `--drop` no banco de destino. |
 | `seed-online.js` / `npm run seed:online` | Acervo maior com fotos da internet e créditos: 12 coleções e 120 itens. |
 | `seed-load.js` / `npm run seed:load -- 100000` | Base separada para consultas; aceita 100000, 500000 ou 1000000 itens. |
 | `backup.sh [destino]` | `mongodump` e pacote de `storage/uploads/` com SHA-256. |

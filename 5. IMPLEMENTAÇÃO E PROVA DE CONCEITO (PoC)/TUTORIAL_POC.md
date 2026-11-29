@@ -4,7 +4,7 @@ Este roteiro acompanha [IMPLEMENTACAO_POC.md](IMPLEMENTACAO_POC.md). Execute os 
 
 ## 1. Preparar o ambiente
 
-Instale Node.js 20+, npm, MongoDB 8 (`mongod` e `mongosh`) e, se quiser testar backup, MongoDB Database Tools (`mongodump` e `mongorestore`). Os arquivos `database/mongo1.conf` a `mongo3.conf` guardam caminhos absolutos: ajuste `dbPath`, log e PID se o projeto foi movido.
+Instale Node.js 20+, npm, MongoDB 8 (`mongod` e `mongosh`) e `mongorestore` para a seed padrão. Os arquivos `database/mongo1.conf` a `mongo3.conf` guardam caminhos absolutos: ajuste `dbPath`, log e PID se o projeto foi movido.
 
 Inicie os três nós e prepare o banco:
 
@@ -25,7 +25,7 @@ npm run seed
 cd ..
 ```
 
-A saída informa duas contas, três coleções, quatro itens e nove fotos. A senha padrão é `coleciona-demo-123`. A seed pode ser repetida. Evite `npm run seed:online` se quiser manter o acervo atual: a etapa `apply` desse script substitui coleções e itens da base principal.
+`npm run seed` restaura o backup de 11/11/2026: 75 contas, 17 coleções, 128 itens e 133 fotos, além das interações. O arquivo `database/backups/coleciona-backup-20261111T193439Z.tar.gz` é entregue separadamente. Execute o comando somente em banco e `storage/uploads/` vazios; ele recusa dados existentes. Para adicionar apenas os dados demonstrativos pequenos a um banco já existente, use `npm run seed:demo`. Evite `npm run seed:online` se quiser manter o acervo atual: a etapa `apply` desse script substitui coleções e itens da base principal.
 
 ## 3. Executar C1–C5 diretamente no MongoDB
 
@@ -33,7 +33,7 @@ A saída informa duas contas, três coleções, quatro itens e nove fotos. A sen
 mongosh 'mongodb://127.0.0.1:27017,127.0.0.1:27018,127.0.0.1:27019/coleciona?replicaSet=rsColeciona' '5. IMPLEMENTAÇÃO E PROVA DE CONCEITO (PoC)/consultas-poc.js'
 ```
 
-O script localiza os documentos da seed por `seed_tag` e apresenta: C1, item público encontrado por país e ano; C2, coleções e itens da conta Ana; C3, detalhe, média de notas e comentários do selo; C4, atributos de itens públicos; C5, quantidade de dependentes da coleção. O acesso direto com `mongosh` **não aplica a autorização da API**; no aplicativo, C1, C3 e C4 passam pelo controle de visibilidade do backend.
+O backup contém os documentos demonstrativos com `seed_tag`, usados pelo script para apresentar: C1, item público encontrado por país e ano; C2, coleções e itens da conta Ana; C3, detalhe, média de notas e comentários do selo; C4, atributos de itens públicos; C5, quantidade de dependentes da coleção. O acesso direto com `mongosh` **não aplica a autorização da API**; no aplicativo, C1, C3 e C4 passam pelo controle de visibilidade do backend.
 
 Para observar o plano de uma consulta na base isolada de carga, primeiro crie a carga de 100 mil itens (essa etapa pode demorar) e execute o script já existente:
 

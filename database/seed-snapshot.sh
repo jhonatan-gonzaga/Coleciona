@@ -28,6 +28,14 @@ if [[ -d "$target_storage/uploads" ]] && [[ -n "$(find "$target_storage/uploads"
   exit 1
 fi
 
+if [[ "${SEED_ONLY_EMPTY:-0}" == "1" ]]; then
+  command -v mongosh >/dev/null || { echo 'Instale mongosh para verificar o banco de destino.' >&2; exit 1; }
+  if ! TARGET_DB="${TARGET_DB:-coleciona}" mongosh --quiet "$target_uri" --eval 'const target = db.getSiblingDB(process.env.TARGET_DB); if (target.getCollectionNames().some(name => target.getCollection(name).findOne({}, {_id: 1}) !== null)) quit(2)' >/dev/null; then
+    echo 'Não foi possível confirmar que o banco de destino está vazio. A seed padrão não substitui dados existentes.' >&2
+    exit 1
+  fi
+fi
+
 temporary="$(mktemp -d)"
 trap 'rm -rf "$temporary"' EXIT
 tar -C "$temporary" -xzf "$archive"
