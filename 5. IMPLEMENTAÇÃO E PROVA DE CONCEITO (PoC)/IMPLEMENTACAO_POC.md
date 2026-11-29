@@ -60,7 +60,7 @@ O script completo também cria índices para etiquetas e para a ordenação da b
 
 ### 5.1.3. Carga inicial de dados
 
-O comando `npm run seed`, definido em `database/package.json`, executa [seed.js](../database/seed.js). A carga demonstrativa gera dois usuários, três coleções pessoais, quatro itens, nove imagens PNG válidas, uma avaliação e um comentário. O script utiliza `bcrypt` com custo 12 para as senhas, `sharp` para gerar as imagens e `seed_tag` para identificar os registros de demonstração. A [Listagem 4](../database/seed.js) apresenta a inserção condicional de uma coleção pessoal.
+O comando `npm run seed`, definido em `database/package.json`, executa [seed-snapshot.sh](../database/seed-snapshot.sh) para restaurar o backup de 11/11/2026 com 75 usuários, 17 coleções pessoais, 128 itens, 133 imagens e suas interações. O arquivo é entregue separadamente e a seed padrão recusa um banco ou pasta de fotos já populados. Para uma carga pequena, `npm run seed:demo` executa [seed.js](../database/seed.js): dois usuários, três coleções, quatro itens, nove imagens WebP, uma avaliação e um comentário. Esse script utiliza `bcrypt` com custo 12 para as senhas, `sharp` para validar as imagens e `seed_tag` para identificar os registros de demonstração. A [Listagem 4](../database/seed.js) apresenta a inserção condicional de uma coleção pessoal.
 
 **Listagem 4 — Inserção repetível de dados demonstrativos (`database/seed.js`).**
 
@@ -73,7 +73,7 @@ await d.collection('colecoes').updateOne(
 );
 ```
 
-Cada arquivo criado pela seed é gravado em `storage/uploads/`; o documento correspondente em `imagens` armazena caminho relativo, tipo MIME, tamanho, ordem e identificadores do item, da coleção e do proprietário. A carga pode ser repetida sem duplicar os documentos identificados por `seed_tag`. Como sistema de arquivos e MongoDB não participam de uma transação única, essa propriedade de repetição não deve ser interpretada como atomicidade conjunta da seed.
+O backup restaura os arquivos em `storage/uploads/` e os metadados correspondentes em `imagens`. Na seed pequena, cada arquivo é gravado nessa pasta; o documento correspondente armazena caminho relativo, tipo MIME, tamanho, ordem e identificadores do item, da coleção e do proprietário. A carga pequena pode ser repetida sem duplicar os documentos identificados por `seed_tag`. Como sistema de arquivos e MongoDB não participam de uma transação única, essa propriedade de repetição não deve ser interpretada como atomicidade conjunta da seed pequena.
 
 Para avaliar consultas em volumes maiores, [seed-load.js](../database/seed-load.js) gera 100 mil, 500 mil ou 1 milhão de itens na base separada `coleciona_carga`. Os registros incluem atributos e combinações de visibilidade, mas **não possuem imagens físicas**. A carga de desempenho, portanto, verifica consultas sobre documentos e não mede persistência nem transferência de fotografias. O script [seed-online.js](../database/seed-online.js) oferece um acervo demonstrativo com fotografias e créditos, mas sua etapa de aplicação substitui dados da base funcional; ela não foi necessária para a medição de C1.
 
